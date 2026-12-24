@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>纯前端容错模糊搜索 · Demo</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: #f6f7fb; color: #1f2328; }
+    main { max-width: 760px; margin: 0 auto; padding: 40px 20px 64px; }
+    h1 { font-size: 24px; margin: 0 0 8px; }
+    .desc { color: #59636e; font-size: 14px; line-height: 1.7; margin: 0 0 24px; }
+    .search-box { display: flex; gap: 8px; }
+    #q { flex: 1; font-size: 16px; padding: 12px 14px; border: 1px solid #d0d7de; border-radius: 8px; background: #fff; outline: none; }
+    #q:focus { border-color: #0969da; box-shadow: 0 0 0 3px rgba(9, 105, 218, .12); }
+    button.clear { border: 1px solid #d0d7de; background: #fff; border-radius: 8px; padding: 0 16px; cursor: pointer; font-size: 14px; }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 20px; align-items: center; font-size: 13px; color: #59636e; }
+    .presets button { border: 1px solid #d0d7de; background: #fff; border-radius: 999px; padding: 4px 12px; font-size: 13px; cursor: pointer; }
+    .presets button:hover { background: #eef4ff; border-color: #96c0ff; }
+    #info { font-size: 14px; color: #444c56; margin: 12px 0; padding: 10px 14px; border-radius: 8px; background: #fff; border: 1px solid #e5e7eb; }
+    #info.fuzzy { background: #fff8e6; border-color: #f0d48a; color: #7a5300; }
+    ul#results { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+    ul#results li { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px 16px; }
+    .item-head { display: flex; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 6px; }
+    .badge { font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 999px; background: #eef2f6; color: #59636e; }
+    .badge.fuzzy { background: #fff1c2; color: #7a5300; }
+    .snippet { font-size: 14px; line-height: 1.7; color: #444c56; word-break: break-word; }
+    mark { background: #ffe066; color: inherit; padding: 0 2px; border-radius: 3px; }
+    footer { margin-top: 32px; font-size: 13px; color: #6e7781; }
+    code { background: #eef2f6; padding: 1px 5px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>纯前端容错模糊搜索 Demo</h1>
+  <p class="desc">
+    零依赖、ES5 UMD、纯内存索引。先用精确子串匹配；精确结果为 0 时自动启用模糊兜底，并返回原文真实片段与高亮下标。
+    试试把「望远镜」打成「望眼镜」或「望镜」，或输入多个词（空格分隔，AND 语义）。
+  </p>
+  <div class="search-box">
+    <input id="q" type="text" placeholder="输入关键词 / 错别字 / 纯数字编号，如：望眼镜" autocomplete="off">
+    <button class="clear" id="clear" type="button">清空</button>
+  </div>
+  <div class="presets">
+    <span>示例查询：</span>
+    <button type="button" data-q="望远镜">望远镜（精确）</button>
+    <button type="button" data-q="望眼镜">望眼镜（错字）</button>
+    <button type="button" data-q="望镜">望镜（漏字）</button>
+    <button type="button" data-q="月球车 细沙">月球车 细沙（多词 AND）</button>
+    <button type="button" data-q="001">001（编号）</button>
+  </div>
+  <div id="info">索引就绪，开始输入吧。</div>
+  <ul id="results"></ul>
+  <footer>
+    高亮渲染示意：<code>esc(snippet.slice(0, highStart)) + "&lt;mark&gt;" + ...</code>，所有文本先 HTML 转义再拼固定 <code>&lt;mark&gt;</code> 标签，防 XSS。
+  </footer>
+</main>
+<script src="../fuzzy_search.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>

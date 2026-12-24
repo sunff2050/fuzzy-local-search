@@ -1,0 +1,19 @@
+{
+  "name": "fuzzy-local-search",
+  "version": "0.1.0",
+  "description": "零依赖、纯前端的轻量级容错模糊搜索：精确优先、模糊兜底，命中可解释、高亮可定位。",
+  "main": "fuzzy_search.js",
+  "scripts": {
+    "test": "node --test test/fuzzy_search.test.js"
+  },
+  "keywords": [
+    "fuzzy-search",
+    "chinese",
+    "typo-tolerant",
+    "frontend",
+    "local-search",
+    "zero-dependency"
+  ],
+  "author": "sunff2050",
+  "license": "MIT"
+}
