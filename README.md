@@ -1,7 +1,9 @@
+🌐 **English** | [简体中文](README.zh-CN.md)
+
 # Fuzzy Local Search
 
-> 一个零依赖、纯前端的轻量级容错模糊搜索算法。  
-> 精确优先，模糊兜底；命中可解释，高亮可定位。
+> A zero-dependency, pure front-end, lightweight fuzzy search algorithm with typo tolerance.  
+> Exact match first, fuzzy as fallback; hits are explainable, highlights are locatable.
 
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](./fuzzy_search.js)
@@ -9,87 +11,87 @@
 
 ---
 
-## 这是什么
+## What this is
 
-`Fuzzy Local Search` 是一个面向浏览器本地 JS 的**容错子串定位与多字段记录搜索算法**。
+`Fuzzy Local Search` is a **typo-tolerant substring localization and multi-field record search algorithm** for local JavaScript in the browser.
 
-它解决的问题很具体：
+The problem it solves is very specific:
 
-> 用户输入一个短查询词，可能错 1 个字、漏 1 个字、多 1 个字；  
-> 在长文本里找到**最相似的真实片段**，返回原文位置，并支持高亮。
+> The user types a short query that may have one character wrong, one character missing, or one character extra;  
+> find the **most similar real fragment** inside a long text, return its position in the original text, and support highlighting.
 
-它不是通用搜索引擎，不是语义搜索，也不是向量检索。  
-它只做一件事：**在本地文本中，做可解释的容错局部匹配**。
-
----
-
-## 核心亮点
-
-### 1. 零依赖、纯前端、单文件
-
-- 不依赖后端、不依赖分词库、不依赖 Web Worker；
-- 单个 JS 文件（`fuzzy_search.js`，原始约 13.4 KB，gzip 后约 4.1 KB）即可引入；
-- ES5 UMD 导出：浏览器 `<script>` 全局变量 `TocSearch` 与 Node `require()` 都支持；
-- 不操作 DOM，可与原生 JS / Vue / React 任意前端搭配。
-
-### 2. 精确优先，模糊兜底
-
-- 正常情况下走精确子串匹配，速度快、误报少；
-- 只有精确结果为 0 时，才触发模糊搜索；
-- 日常搜索保持精确，错字场景提供救场，返回 `mode` 与 `fuzzy` 标志方便 UI 区分标注。
-
-### 3. 命中可解释，高亮可定位
-
-- 返回的不只是“哪条记录命中”；
-- 还返回原文中真实存在的相似片段 `snippet` 及其高亮区间 `[highStart, highEnd)`；
-- 例如输入「望眼镜」，高亮的是原文里的「望远镜」。
-
-### 4. 归一化完整，位置不丢
-
-- 全角/半角、大小写、标点、空格统一处理；
-- 内部维护归一化下标到原文下标的映射（`map` / `mapEnd`）；
-- 原文里有空格、标点、换行时，返回的 `highStart`/`highEnd` 依然指向**未清洗的原文下标**。
-
-### 5. 局部模糊匹配，不是整段对齐
-
-- 允许跳过文本头部无关内容（`dp[0][j] = 0`）；
-- 适合“长文本里包含一个短查询词”的场景；
-- 窗口 DP + 行最小值剪枝，非候选窗口前几行就提前中止。
-
-### 6. 轻量但工程考虑完整
-
-- 分块鸽巢粗筛候选位置（原生 `indexOf`）；
-- 限窗双目标动态规划（编辑距离优先，原字命中数次之）；
-- 多终点回溯与片段裁决；
-- `MAX_CHECKS = 600`、词频统计封顶 40 并缓存、模糊结果上限 80 条等性能护栏。
+It is not a general-purpose search engine, not semantic search, and not vector retrieval.  
+It does one thing only: **explainable, typo-tolerant local matching inside local text**.
 
 ---
 
-## 为什么不用 ES / 第三方库
+## Core highlights
 
-| 方案 | 适用场景 | 本算法的差异 |
+### 1. Zero dependencies, pure front-end, single file
+
+- No backend, no tokenizer library, no Web Worker dependency;
+- one JS file is all you need (`fuzzy_search.js`, roughly 13.4 KB raw, about 4.1 KB gzipped);
+- ES5 UMD export: works both as a browser `<script>` global `TocSearch` and through Node `require()`;
+- it never touches the DOM, so it pairs with vanilla JS / Vue / React alike.
+
+### 2. Exact first, fuzzy as fallback
+
+- Normal queries take the exact substring path: fast, with few false positives;
+- fuzzy search is triggered only when the exact result count is 0;
+- everyday searching stays exact while typo cases get a safety net; `mode` and the `fuzzy` flag make it easy for the UI to label the difference.
+
+### 3. Hits are explainable, highlights are locatable
+
+- The response is not just "which record matched";
+- it also returns the similar fragment `snippet` that actually exists in the source text, plus its highlight range `[highStart, highEnd)`;
+- for example, querying "望眼镜" (a misspelling of "telescope") highlights "望远镜" — the correct form present in the source.
+
+### 4. Complete normalization, positions never lost
+
+- Full-width/half-width characters, case, punctuation and spaces are all handled uniformly;
+- a mapping from normalized indices back to source indices is maintained internally (`map` / `mapEnd`);
+- when the source text contains spaces, punctuation or newlines, the returned `highStart`/`highEnd` still point into the **raw, uncleaned text**.
+
+### 5. Local fuzzy matching, not whole-string alignment
+
+- Irrelevant content at the head of the text may be skipped (`dp[0][j] = 0`);
+- suited to the "a long text contains a short query" case;
+- windowed DP with row-minimum pruning: non-candidate windows abort within the first few rows.
+
+### 6. Lightweight, but with complete engineering considerations
+
+- Chunked pigeonhole screening of candidate positions (native `indexOf`);
+- bounded-window two-objective dynamic programming (edit distance first, exact-source-character hits second);
+- multi-endpoint backtracking and snippet adjudication;
+- performance guardrails such as `MAX_CHECKS = 600`, word-frequency counting capped at 40 and cached, and a cap of 80 fuzzy results.
+
+---
+
+## Why not Elasticsearch / a third-party library
+
+| Option | Where it fits | How this algorithm differs |
 |---|---|---|
-| Elasticsearch fuzzy | 服务端、海量数据、词项级容错 | 本算法是纯前端、子串级局部匹配，无分词噪声 |
-| Fuse.js | 通用前端模糊搜索 | 本算法强调精确优先与原文片段级高亮，中文 2–6 字短词做了专门护栏 |
-| 后端搜索接口 | 大数据、复杂排序 | 本算法零后端、零网络、毫秒级本地响应 |
+| Elasticsearch fuzzy | Server-side, massive data, term-level typo tolerance | This algorithm is pure front-end, substring-level local matching, with no tokenization noise |
+| Fuse.js | General-purpose front-end fuzzy search | This algorithm stresses exact-first matching and source-fragment-level highlighting, with dedicated guardrails for 2–6 character Chinese queries |
+| Backend search API | Large data, complex ranking | This algorithm has zero backend, zero network, millisecond local responses |
 
-如果你的场景是：
+If your situation is:
 
-- 数据量不大；
-- 纯前端本地搜索；
-- 查询词较短；
-- 需要高亮原文片段；
-- 不想引入后端和分词依赖；
+- the data volume is not large;
+- search happens locally in the front end;
+- queries are short;
+- you need the source fragment highlighted;
+- you do not want a backend or a tokenization dependency;
 
-那么这个算法就是为它设计的。
+then this algorithm was designed for it.
 
 ---
 
-## 快速开始
+## Quick start
 
-> 本包**未发布到 npm 公共仓库**，请直接用 `<script>` 引入文件、从 GitHub 下载，或通过 git 地址安装。
+> This package is **not published to the public npm registry** — load the file with a `<script>` tag, download it from GitHub, or install it from the git URL.
 
-### 方式一：浏览器 `<script>` 引入（零构建）
+### Option 1: browser `<script>` tag (zero build)
 
 ```html
 <script src="fuzzy_search.js"></script>
@@ -107,25 +109,25 @@
     }
   ];
 
-  var index = TocSearch.buildIndex(episodes); // 索引只建一次，缓存在内存中复用
+  var index = TocSearch.buildIndex(episodes); // build the index once, then reuse it from memory
   var result = TocSearch.search(index, "望眼镜");
 
-  console.log(result.mode);              // "fuzzy"（精确为 0 自动兜底）
-  console.log(result.results[0].fuzzy);  // true（每条记录自身的模糊标志）
-  // 第一条结果：snippet = "如何观测望远镜", highStart = 4, highEnd = 7（正好框出「望远镜」）
+  console.log(result.mode);              // "fuzzy" (auto fallback when the exact path returns 0)
+  console.log(result.results[0].fuzzy);  // true (the per-record fuzzy flag)
+  // first result: snippet = "如何观测望远镜", highStart = 4, highEnd = 7 (framing "望远镜" exactly)
 </script>
 ```
 
-### 方式二：Node / CommonJS
+### Option 2: Node / CommonJS
 
 ```bash
 git clone https://github.com/sunff2050/fuzzy-local-search.git
-# 或通过 npm 从 git 地址安装：
+# or install from the git URL with npm:
 # npm install github:sunff2050/fuzzy-local-search
 ```
 
 ```js
-const TocSearch = require('./fuzzy_search.js'); // 若通过 npm git 安装则 require('fuzzy-local-search')
+const TocSearch = require('./fuzzy_search.js'); // if installed from the git URL via npm, use require('fuzzy-local-search')
 
 const episodes = [
   {
@@ -148,9 +150,9 @@ const first = result.results[0];
 console.log(first.snippet.slice(first.highStart, first.highEnd)); // "望远镜"
 ```
 
-### 输入防抖 + 安全高亮渲染示例
+### Input debouncing + safe highlight rendering example
 
-模块本身不做输入节流，由调用方对输入框做 100–150ms 防抖；拼 HTML 时**先转义文本、只拼固定 `<mark>` 标签**防 XSS：
+The module does no input throttling itself; debounce the input field by 100–150 ms on the caller side. When assembling HTML, **escape the text first and only ever concatenate a fixed `<mark>` tag** to prevent XSS:
 
 ```js
 function esc(s) {
@@ -172,96 +174,96 @@ function renderHighlight(item) {
 // input.addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => runSearch(e.target.value), 120); });
 ```
 
-完整可交互示例见 [`examples/index.html`](./examples/index.html)，**直接用浏览器双击打开即可运行**（也可开启 GitHub Pages 在线预览）。
+A complete interactive demo lives in [`examples/index.html`](./examples/index.html), and **you can just double-click it and open it in a browser** (you can also enable GitHub Pages for an online preview).
 
 ---
 
-## 核心能力
+## Core capabilities
 
-### 文本归一化
+### Text normalization
 
-`TocSearch.normalize(text)` 返回归一化后的**字符串**：
+`TocSearch.normalize(text)` returns the normalized **string**:
 
-- 全角空格 `U+3000` → 半角空格；
-- 全角 ASCII `U+FF01`–`U+FF5E` → 转半角；
-- 英文字母统一小写；
-- 只保留汉字（`\u3400`–`\u9FFF`）、`a-z`、`0-9`，其余空格、标点、符号丢弃。
+- ideographic space `U+3000` → half-width space;
+- full-width ASCII `U+FF01`–`U+FF5E` → converted to half-width;
+- Latin letters are lowercased uniformly;
+- only CJK characters (`\u3400`–`\u9FFF`), `a-z` and `0-9` are kept; all other spaces, punctuation and symbols are discarded.
 
 ```js
 TocSearch.normalize('  ABCａｂｃ１２３，流星！\u3000望远镜 ');
 // => 'abcabc123流星望远镜'
 ```
 
-内部另用 `normWithMap(raw)` 同步生成 `map` 与 `mapEnd` 数组，把归一化区间精确映射回原文下标。
+Internally the module also uses `normWithMap(raw)` to build the `map` and `mapEnd` arrays at the same time, mapping each normalized range precisely back to source indices.
 
-### 多词查询
+### Multi-word queries
 
-- 按 `/[\s,，、;；]+/` 切分，再逐个归一化、去掉空串得到 `tokens`；
-- 每个 token 都必须命中记录，逻辑 **AND**；
-- 多词不要求相邻，也不要求同字段；
-- 各 token 得分相加作为总相关度。
+- Split on `/[\s,，、;；]+/`, then normalize each piece and drop empty strings to get `tokens`;
+- every token must hit the record: logical **AND**;
+- multiple words need neither be adjacent nor match within the same field;
+- the scores of the individual tokens are summed into the overall relevance.
 
-### 纯数字保护
+### Pure-number protection
 
-- `/^\d+$/` 的纯数字 token 只匹配记录的编号字段 `no`（`Number(token)` 精确相等，`001` 等价于 `1`）；
-- 不扫正文里的数字子串，不参与模糊匹配，避免把全库含数字的段落都捞出来。
+- A purely numeric token (`/^\d+$/`) only matches the record number field `no` (exact equality on `Number(token)`, so `001` equals `1`);
+- digit substrings in body text are not scanned and do not take part in fuzzy matching, which prevents pulling in every paragraph in the corpus that contains a number.
 
-### 模糊触发条件
+### Fuzzy trigger conditions
 
-| 条件 | 规则 |
+| Condition | Rule |
 |---|---|
-| 触发时机 | 精确搜索总命中数 = 0 |
-| 最小长度 | 所有 token 拼接后的归一化总长 ≥ 2 |
-| 单 token 容错 `maxD` | 按**每个 token 自身长度**：`t.length >= 6 ? 2 : 1`（不拿多词拼接总长放宽单 token） |
-| 标签/meta 字段模糊 | 仅当 `t.length >= 3` 才参与模糊 |
-| 纯数字 token | 模糊阶段直接跳过，不兜底 |
+| When it triggers | Total exact-search hit count = 0 |
+| Minimum length | Normalized total length of all tokens concatenated ≥ 2 |
+| Per-token tolerance `maxD` | Based on **each token's own length**: `t.length >= 6 ? 2 : 1` (concatenating several words never loosens the limit for a single token) |
+| Fuzzy on label/meta fields | Only participates when `t.length >= 3` |
+| Pure-number tokens | Skipped outright in the fuzzy phase, never fallen back on |
 
-### 核心算法三步法
+### The three-step core algorithm
 
-1. **分块鸽巢粗筛**：查询词对半切块，用原生 `indexOf` 找候选位置，反推起点并去重，单字段最多细算 600 个窗口；
-2. **限窗双目标 DP**：宽度 `W = L + 2*maxD + 2` 的窗口内做半全局编辑距离，先比代价 `c`、同代价再比原字命中数 `h`，每行最小值 > `maxD` 立即剪枝；
-3. **多终点回溯裁决**：遍历末行所有 `<= maxD` 的终点回溯，按 `dist` → `exactHits` → `spanDiff` → `spanLen` 四级优先级选出最优片段。
+1. **Chunked pigeonhole screening**: the query is split into halves, native `indexOf` finds candidate positions, start points are derived backwards and de-duplicated, and at most 600 windows are computed in detail per field;
+2. **Bounded-window two-objective DP**: semi-global edit distance inside a window of width `W = L + 2*maxD + 2`, comparing cost `c` first and exact-character hit count `h` on ties, with immediate pruning as soon as a row minimum exceeds `maxD`;
+3. **Multi-endpoint backtracking and adjudication**: backtrack from every endpoint in the last row whose value is `<= maxD`, then pick the best snippet using the four-level priority `dist` → `exactHits` → `spanDiff` → `spanLen`.
 
-### 打分排序
+### Scoring and ranking
 
 ```text
 score = baseW(field) - 150 * dist + 12 * min(40, freq)
 ```
 
-- 模糊字段基础权重：标题 2500 / 子标题 1300 / 标签 meta 650 / 正文 320；
-- 精确命中基础权重：编号 10000 / 标题 3000+ / 子标题 1500+ / 标签 meta 800+ / 正文 200+（另按词长微调）；
-- 编辑距离惩罚：错得越多，排得越后；
-- 语料词频加分：用 `|` 分隔各记录正文统计候选片段频次，高频真词压过低频近形组合（片段长度 < 2 默认频次 1）；
-- 最终按总分降序、同分按 `no` 升序排列，模糊结果最多取前 80 条。
+- Fuzzy field base weights: title 2500 / subtitle 1300 / label meta 650 / body 320;
+- Exact hit base weights: number 10000 / title 3000+ / subtitle 1500+ / label meta 800+ / body 200+ (further adjusted by word length);
+- Edit-distance penalty: the more mismatches, the later it ranks;
+- Corpus word-frequency bonus: the body text of every record is joined with `|` to count candidate-fragment frequency, so high-frequency real words beat low-frequency look-alike combinations (fragments shorter than 2 characters default to frequency 1);
+- The final list is sorted by total score descending, ties broken by `no` ascending, and at most the first 80 fuzzy results are kept.
 
 ---
 
-## 使用场景
+## Use cases
 
-### 适合
+### A good fit
 
-- **本地文档 / 故事书 / FAQ / 笔记搜索**：用户打错一个字也能找到；
-- **商品标题 / 菜单 / 配置项搜索**：精确优先，错字兜底；
-- **通讯录 / 组织架构搜索**：姓名、部门、标签容错；
-- **前端知识库 / 帮助中心**：零后端、零依赖；
-- **需要高亮原文片段的搜索**：返回真实位置，可解释；
-- **中短查询词**：中文 2–10 字词效果最佳；
-- **中小型数据集**：内存缓存索引，输入防抖即可（实测数百集长篇正文建索引与查询均在毫秒级）。
+- **Local documents / story books / FAQ / note search**: a single mistyped character still finds it;
+- **Product titles / menus / configuration items**: exact first, typos covered;
+- **Contacts / org-chart search**: tolerance on names, departments and labels;
+- **Front-end knowledge bases / help centers**: zero backend, zero dependencies;
+- **Search that must highlight the source fragment**: real positions returned, explainable;
+- **Short to medium queries**: Chinese words of 2–10 characters work best;
+- **Small and medium-sized data sets**: the index is cached in memory and input debouncing is enough (measured: building the index and querying several hundred episodes of long body text stays in the millisecond range).
 
-### 不适合
+### Not a good fit
 
-- 语义搜索、同义词、拼音首字母、词干扩展；
-- 长句子实体识别、品牌层级消歧；
-- 海量数据、分布式检索、复杂相关性排序；
-- 1 字查询的模糊匹配；
-- 2 字短词的大范围模糊（默认只容 1 次错）；
-- 需要把规格、人群、编号都作为必选业务条件的复杂筛选（本算法仅对纯数字 `no` 做硬过滤）。
+- Semantic search, synonyms, pinyin initials, stemming expansion;
+- entity recognition in long sentences, brand hierarchy disambiguation;
+- massive data, distributed retrieval, complex relevance ranking;
+- fuzzy matching for 1-character queries;
+- wide fuzzy matching on 2-character short words (only 1 error tolerated by default);
+- complex filtering where specifications, audience and codes must all be mandatory business conditions (this algorithm hard-filters only the pure-number `no`).
 
 ---
 
-## API 概览
+## API overview
 
-模块只导出 3 个方法（浏览器挂在 `window.TocSearch`，Node 为 `module.exports`）：
+The module exports only 3 methods (attached to `window.TocSearch` in the browser, `module.exports` in Node):
 
 ```js
 const { normalize, buildIndex, search } = TocSearch;
@@ -269,21 +271,21 @@ const { normalize, buildIndex, search } = TocSearch;
 
 ### `buildIndex(episodes)`
 
-对记录数组构建内存索引，返回内部索引对象（请缓存复用，不要修改其字段）。
+Builds an in-memory index over an array of records and returns the internal index object (cache and reuse it; do not modify its fields).
 
-输入记录结构约定如下（多出的业务字段不影响索引，原样通过 `result.ep` 返回）：
+The expected input record structure is as follows (extra business fields do not affect the index and are passed straight through in `result.ep`):
 
-| 字段 | 类型 | 必填 | 说明 |
+| Field | Type | Required | Description |
 |---|---|---|---|
-| `no` | number | 建议 | 记录编号；纯数字查询只在这里精确匹配；同分排序依据 |
-| `title` | string | 建议 | 标题，参与精确与模糊匹配 |
-| `chapters` | array | 建议 | 子章节数组：`[{ title: "章节标题", blocks: [{ x: "正文段落" }] }]` |
-| `date` / `seasonName` | string | 否 | 拼入 `meta` 字段参与匹配 |
-| `meta` | array | 否 | `[{ k: "键", x: "值" }]`，拼入 `meta` 字段 |
-| `footer` | object | 否 | 任意键值对（如标签、徽章），拼入 `meta` 字段 |
+| `no` | number | Recommended | Record number; pure-number queries match exactly here only; tie-break key for ranking |
+| `title` | string | Recommended | Title, participates in both exact and fuzzy matching |
+| `chapters` | array | Recommended | Array of sub-chapters: `[{ title: "chapter title", blocks: [{ x: "body paragraph" }] }]` |
+| `date` / `seasonName` | string | No | Concatenated into the `meta` field and matched |
+| `meta` | array | No | `[{ k: "key", x: "value" }]`, concatenated into the `meta` field |
+| `footer` | object | No | Arbitrary key/value pairs (labels, badges, etc.), concatenated into the `meta` field |
 
-> 若你的数据是扁平的 `{ id, title, body }`，只需映射一层即可：
-> `{ no: d.id, title: d.title, chapters: [{ title: '', blocks: [{ x: d.body }] }] }`。
+> If your data is flat, `{ id, title, body }`, a single mapping layer is enough:
+> `{ no: d.id, title: d.title, chapters: [{ title: '', blocks: [{ x: d.body }] }] }`.
 
 ### `search(index, rawQuery)`
 
@@ -292,150 +294,150 @@ type SearchMode = 'idle' | 'exact' | 'fuzzy' | 'none';
 type FieldKey = 'no' | 'title' | 'chapter' | 'meta' | 'body';
 
 interface SearchItem {
-  no: number;        // 记录编号
-  ep: object;        // 原始记录对象引用（可直接取详情数据）
-  score: number;     // 相关度得分（仅用于内部排序参考）
-  field: FieldKey;   // 最佳命中字段
-  fuzzy: boolean;    // 是否模糊命中（建议 UI 显示「模糊匹配」标签）
-  snippet: string;   // 原文上下文摘要（或标题原文）
-  highStart: number; // snippet 内高亮起点（含）；无高亮时为 -1
-  highEnd: number;   // snippet 内高亮终点（不含）
+  no: number;        // record number
+  ep: object;        // reference to the original record (its detail fields are available directly)
+  score: number;     // relevance score (internal ordering reference only)
+  field: FieldKey;   // best-matching field
+  fuzzy: boolean;    // fuzzy hit (suggest showing a "fuzzy match" badge in the UI)
+  snippet: string;   // context snippet from the source text (or the title itself)
+  highStart: number; // inclusive highlight start inside snippet; -1 when there is none
+  highEnd: number;   // exclusive highlight end inside snippet
 }
 
 interface SearchResponse {
   mode: SearchMode;
-  query: string;     // 原始查询串
+  query: string;     // original query string
   results: SearchItem[];
 }
 ```
 
-- `rawQuery` 为空白时返回 `mode: "idle"`、`results: []`；
-- 有精确结果时只返回精确结果，`mode: "exact"`，每条 `fuzzy: false`；
-- 精确为 0 且满足模糊门槛时返回 `mode: "fuzzy"`，每条 `fuzzy: true`；
-- 都没有时返回 `mode: "none"`、`results: []`。
+- A blank `rawQuery` returns `mode: "idle"` and `results: []`;
+- when exact results exist, only they are returned, with `mode: "exact"` and `fuzzy: false` on every item;
+- when there are 0 exact hits and the fuzzy thresholds are met, `mode: "fuzzy"` is returned with `fuzzy: true` on every item;
+- when neither produces anything, `mode: "none"` and `results: []` are returned.
 
 ### `normalize(text)`
 
-`normalize(text: unknown): string` —— 仅返回归一化字符串（详见上文「文本归一化」）。
+`normalize(text: unknown): string` — returns only the normalized string (see "Text normalization" above).
 
-### 关于底层 `fuzzyInText` 的说明
+### Notes on the underlying `fuzzyInText`
 
-源码内部另有 `fuzzyInText(textN, q, maxD)`（局部模糊匹配核心）和 `normWithMap(raw)`（归一化+映射表），当前**未挂载到对外导出对象**上：
+The source additionally contains `fuzzyInText(textN, q, maxD)` (the local fuzzy matching core) and `normWithMap(raw)` (normalization + index map); at present they are **not attached to the exported object**:
 
-- 它们接收和返回的下标都是**归一化串上的下标**，直接对外暴露容易让调用方误当原文下标使用；
-- 常规业务直接用 `search()` 拿到的 `snippet` + `highStart`/`highEnd` 已是原文下标，开箱即用；
-- 如需只做单文本片段定位，可在 `fuzzy_search.js` 中找到 `fuzzyInText` 自行包装（注意先对 `text` 做归一化或自行映射下标）。
+- The indices they accept and return are **indices into the normalized string**, so exposing them directly makes it easy for callers to mistake them for source indices;
+- for ordinary use, the `snippet` plus `highStart`/`highEnd` you get from `search()` are already source indices, ready to use;
+- if you only need to locate a match within a single text fragment, find `fuzzyInText` in `fuzzy_search.js` and wrap it yourself (note that `text` must be normalized first, or you map the indices yourself).
 
 ---
 
-## 参数调优
+## Parameter tuning
 
-所有可调参数集中在单文件 `fuzzy_search.js` 内：
+All tunable parameters live inside the single file `fuzzy_search.js`:
 
-| 想调什么 | 代码位置 | 当前值 |
+| What you want to tune | Where in the code | Current value |
 |---|---|---|
-| 模糊结果上限 | 顶部 `MAX_FUZZY_RESULTS` | 80 |
-| 最小模糊触发长度 | `search()` 内 `joinedLen < 2` | 2 |
-| 单 token 容错 `maxD` | `search()` 内 `tokens[k].length >= 6 ? 2 : 1` | ≥6 字容 2 次，其余 1 次 |
-| 候选窗口细算上限 | `fuzzyInText()` 内 `MAX_CHECKS` | 600 |
-| 字段模糊基础权重 | `matchTokenFuzzy()` 内 `consider(...)` 的 `baseW` | 2500 / 1300 / 650 / 320 |
-| 距离惩罚与词频权重 | `matchTokenFuzzy()` 内 `consider()` 的 `score` 公式 | `baseW - dist*150 + min(40,freq)*12` |
+| Fuzzy result cap | `MAX_FUZZY_RESULTS` at the top | 80 |
+| Minimum fuzzy trigger length | `joinedLen < 2` inside `search()` | 2 |
+| Per-token tolerance `maxD` | `tokens[k].length >= 6 ? 2 : 1` inside `search()` | ≥6 characters tolerate 2 errors, otherwise 1 |
+| Candidate window computation cap | `MAX_CHECKS` inside `fuzzyInText()` | 600 |
+| Field fuzzy base weights | the `baseW` in `consider(...)` inside `matchTokenFuzzy()` | 2500 / 1300 / 650 / 320 |
+| Distance penalty and word-frequency weight | the `score` formula in `consider()` inside `matchTokenFuzzy()` | `baseW - dist*150 + min(40,freq)*12` |
 
-### 误报太多
+### Too many false positives
 
-- 收紧 `maxD`（例如全部固定为 1，把 `>= 6 ? 2 : 1` 改为 `1`）；
-- 提高词频权重（把 `12` 调大）或提高距离惩罚（把 `150` 调大）；
-- 要求 `exactHits / query.length` 达到阈值；
-- 2 字短词直接关闭模糊（例如触发模糊前要求某个 token 长度 ≥ 3）。
+- Tighten `maxD` (for example pin it to 1 by changing `>= 6 ? 2 : 1` to `1`);
+- raise the word-frequency weight (increase `12`) or the distance penalty (increase `150`);
+- require `exactHits / query.length` to reach a threshold;
+- switch fuzzy off for 2-character short words entirely (for example require at least one token of length ≥ 3 before triggering fuzzy).
 
-### 漏字召回不足
+### Too little recall for missing characters
 
-- 把 `maxD` 分档阈值从 6 调到 4 或 5；
-- 检查 `MAX_CHECKS = 600` 是否在高频块场景下提前截断；
-- 检查分块是否切到了极高频单字（如「的」「我」）。
+- Lower the `maxD` tier threshold from 6 to 4 or 5;
+- check whether `MAX_CHECKS = 600` truncates early in high-frequency block scenarios;
+- check whether the blocks were cut on extremely high-frequency single characters (such as 「的」 or 「我」).
 
-### 中文 vs 英文
+### Chinese vs English
 
-- 中文单字信息量大，2–4 字词差 1 字通常已很具体；
-- 英文单词字符间相关性弱，5 字母词差 2 字母容易变成另一个真词；
-- 英文场景建议按 `L * 0.2 ~ 0.3` 比例设定容错，并配合词干/拼音扩展另行设计。
+- A Chinese character carries a lot of information, so 1 differing character in a 2–4 character word is usually already very specific;
+- letters within an English word correlate weakly, so 2 differing letters in a 5-letter word easily turn it into another real word;
+- for English, set the tolerance as a ratio around `L * 0.2 ~ 0.3` and design stemming/pinyin expansion separately.
 
 ---
 
-## 性能与复杂度
+## Performance and complexity
 
-设字段长度 `N`、查询词长度 `L`、容错 `maxD`、窗口宽度 `W = L + 2*maxD + 2`：
+Let the field length be `N`, the query length `L`, the tolerance `maxD`, and the window width `W = L + 2*maxD + 2`:
 
-| 阶段 | 开销 | 说明 |
+| Stage | Cost | Notes |
 |---|---|---|
-| 归一化与索引 | `O(N)` 一次性 | 文档建一次缓存，后续复用 |
-| 块定位 | 原生 `indexOf` | 受 `MAX_CHECKS` 与 `dist === 0` 提前结束约束 |
-| 窗口 DP | 最坏 `O(L*W)` | 行最小值超 `maxD` 立即中止，多数窗口前几行即剪枝 |
-| 回溯与词频 | `O(L)` + 封顶缓存 | 词频封顶 40 次且单次查询内缓存 |
+| Normalization and indexing | `O(N)` one time | Build once per document and reuse the cache afterwards |
+| Block location | native `indexOf` | Constrained by `MAX_CHECKS` and the early exit on `dist === 0` |
+| Window DP | `O(L*W)` worst case | Aborts as soon as a row minimum exceeds `maxD`; most windows are pruned in the first few rows |
+| Backtracking and word frequency | `O(L)` + capped cache | Frequency counting is capped at 40 and cached within a single query |
 
-前端工程建议：
+Front-end engineering recommendations:
 
-- 索引对象在内存中缓存，进入页面只建一次；
-- 输入框 100–150ms 防抖；
-- 结果上限 80 条兜底；
-- 不需要 Web Worker 也能保持毫秒级响应。
-
----
-
-## 已知局限
-
-1. **不理解语义与同义词**：字符级编辑距离，救不了“望远镜 vs 天文镜”；
-2. **不知道用户心里的真词**：只保证字长得像，必须标注“模糊”并展示高亮，把最终选择权交给用户；
-3. **极短查询词不适合模糊**：拼接总长 < 2 直接放弃；
-4. **短品牌/实体层级消歧需业务规则**：共享前缀只能弱加分，不能保证选中同一实体；
-5. **不是对称的“两个词相似度”函数**：本算法面向“短查询词在长文本里找局部片段”，两词整体相似度比较需另行封装；
-6. **同分平局保留先出现者**：同一字段内距离与命中数都相同时，保留在原文中先出现的片段。
+- cache the index object in memory and build it only once per page entry;
+- debounce the input field by 100–150 ms;
+- keep the cap of 80 results as a fallback;
+- millisecond responses are achievable without a Web Worker.
 
 ---
 
-## 设计原则
+## Known limitations
 
-- **精确优先、模糊兜底**：精确有结果时不混入近形噪音；
-- **结果必须可解释**：返回真实片段位置，支持高亮与摘要；
-- **轻量但不简陋**：零依赖，但保留粗筛、剪枝、缓存等工程护栏；
-- **把选择权交给用户**：低置信度时展示候选并明确标注模糊，不静默替用户决定。
+1. **No understanding of semantics or synonyms**: character-level edit distance cannot bridge "望远镜 vs 天文镜";
+2. **It does not know the word the user has in mind**: it only guarantees that the characters look alike, so you must label results as "fuzzy" and show the highlight, leaving the final choice to the user;
+3. **Very short queries are not suited to fuzzy**: a concatenated total length below 2 gives up outright;
+4. **Hierarchy disambiguation for short brands/entities needs business rules**: a shared prefix can only be given a weak bonus and cannot guarantee selecting the same entity;
+5. **It is not a symmetric "similarity between two words" function**: this algorithm targets "finding a local fragment of a short query inside a long text"; comparing overall similarity between two words needs its own wrapper;
+6. **Score ties keep the earlier occurrence**: within the same field, when both distance and hit count are equal, the fragment appearing earlier in the source text is kept.
 
 ---
 
-## 目录结构
+## Design principles
+
+- **Exact first, fuzzy as fallback**: look-alike noise is never mixed in while exact results exist;
+- **Results must be explainable**: real fragment positions are returned, supporting highlighting and summaries;
+- **Lightweight but not crude**: zero dependencies, yet screening, pruning and caching guardrails are all retained;
+- **Hand the choice to the user**: at low confidence, show candidates and clearly label them as fuzzy instead of silently deciding for the user.
+
+---
+
+## Directory structure
 
 ```text
 fuzzy-local-search/
-├── fuzzy_search.js              # 全部核心算法（单文件 UMD，ES5，零依赖）
-├── 模糊搜索算法说明.md           # 算法原理、映射与复杂度详解
+├── fuzzy_search.js              # all core logic (single-file UMD, ES5, zero dependencies)
+├── 模糊搜索算法说明.md           # algorithm rationale, character mapping and complexity in depth
 ├── examples/
-│   ├── index.html               # 可直接双击打开的浏览器演示页
+│   ├── index.html               # browser demo you can open with a double-click
 │   └── demo.js
 ├── test/
-│   └── fuzzy_search.test.js     # 基于 node:test 的单元测试（无需外部数据）
+│   └── fuzzy_search.test.js     # unit tests on node:test (no external data needed)
 ├── package.json
 ├── README.md
 └── LICENSE
 ```
 
-## 本地测试
+## Local testing
 
-需要 Node.js ≥ 18（使用内置测试运行器 `node:test`，零测试依赖）：
+Requires Node.js ≥ 18 (uses the built-in test runner `node:test`, zero test dependencies):
 
 ```bash
 node --test test/fuzzy_search.test.js
-# 或
+# or
 npm test
 ```
 
-## 贡献
+## Contributing
 
-欢迎提 Issue 和 PR。尤其欢迎：
+Issues and PRs are welcome. Especially:
 
-- 更多语言/场景的归一化规则；
-- 性能基准与真实数据集测试；
-- 短词保护与实体消歧的改进方案；
-- 文档与示例补充。
+- normalization rules for more languages/scenarios;
+- performance benchmarks and real data set tests;
+- improvements to short-word protection and entity disambiguation;
+- additional documentation and examples.
 
 ## License
 
